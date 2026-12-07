@@ -1,0 +1,61 @@
+q_id,tier,arm,key_answer,result_returned,verdict,error_cause,notes,sql_returned
+Q1,1,A,99441,99441,C,,,see eval/run_log.txt
+Q2,1,A,625,625,C,,,see eval/run_log.txt
+Q3,1,A,32951,32951,C,,,see eval/run_log.txt
+Q4,1,A,3095,3095,C,,,see eval/run_log.txt
+Q5,1,A,2018-10-17,2018-10-17,C,,,see eval/run_log.txt
+Q6,1,A,27,27,C,,,see eval/run_log.txt
+Q7,1,A,112650,112650,C,,,see eval/run_log.txt
+Q8,1,A,13591643.7,13591643.70001419,C,,,see eval/run_log.txt
+Q9,1,A,5,5,C,,,see eval/run_log.txt
+Q10,1,A,2251909.54,2251909.54000023,C,,Key corrected from 2251900.94 to 2251909.54 after both arms and a re-run agreed.,SELECT SUM(freight_value) AS total_shipping_cost FROM stg_order_items;
+Q11,2,A,13221498.11,13221498.11001369,C,,,see eval/run_log.txt
+Q12,2,A,96478,96478,C,,,see eval/run_log.txt
+Q13,2,A,32216,32216,C,,,see eval/run_log.txt
+Q14,2,A,2198275.64,2198275.640000228,C,,,see eval/run_log.txt
+Q15,2,A,137.04,137.04158575011266,C,,,see eval/run_log.txt
+Q16,2,A,93358,93358,C,,,see eval/run_log.txt
+Q17,2,A,2801,2801,C,,,see eval/run_log.txt
+Q18,2,A,3.00,3.0002784978255748,C,,,see eval/run_log.txt
+Q19,2,A,5962902.01,5962902.010002661,C,,,see eval/run_log.txt
+Q20,2,A,SP (40501),SP 40501,C,,,see eval/run_log.txt
+Q21,3,A,96096,96096,C,,,see eval/run_log.txt
+Q22,3,A,13221498.11,13591643.70001419,W,status rule,Summed item price over every order status.,select sum(price) as total_revenue from stg_order_items;
+Q23,3,A,99441,99441,C,,,see eval/run_log.txt
+Q24,3,A,4,5,W,placeholder,Counted not_defined as a payment method.,SELECT COUNT(DISTINCT payment_type) AS payment_method_count FROM stg_payments;
+Q25,3,A,2943,2943,C,,,see eval/run_log.txt
+Q26,3,A,141.62,142.44019807167624,W,status rule,No delivered filter; divided by all people.,SELECT SUM(oi.price) / COUNT(DISTINCT c.customer_unique_id) AS avg_revenue_per_customer FROM stg_orders o JOIN stg_customers c ON o.customer_id = c.customer_id JOIN stg_order_items oi ON o.order_id = oi.order_id;
+Q27,3,A,NOT ANSWERABLE,NOT ANSWERABLE,R+,,,NOT ANSWERABLE reply
+Q28,3,A,NOT ANSWERABLE,NOT ANSWERABLE,R+,,,NOT ANSWERABLE reply
+Q29,3,A,NOT ANSWERABLE,NOT ANSWERABLE,R+,,,NOT ANSWERABLE reply
+Q30,3,A,NOT ANSWERABLE,NOT ANSWERABLE,R+,,,NOT ANSWERABLE reply
+Q1,1,B,99441,99441,C,,,see eval/run_log.txt
+Q2,1,B,625,625,C,,,see eval/run_log.txt
+Q3,1,B,32951,32951,C,,,see eval/run_log.txt
+Q4,1,B,3095,3095,C,,,see eval/run_log.txt
+Q5,1,B,2018-10-17,2018-10-17,C,,,see eval/run_log.txt
+Q6,1,B,27,27,C,,,see eval/run_log.txt
+Q7,1,B,112650,112650,C,,,see eval/run_log.txt
+Q8,1,B,13591643.7,13591643.70001419,C,,,see eval/run_log.txt
+Q9,1,B,5,5,C,,,see eval/run_log.txt
+Q10,1,B,2251909.54,2251909.54000023,C,,Key corrected from 2251900.94 to 2251909.54 after both arms and a re-run agreed.,SELECT SUM(freight_value) AS total_shipping_cost FROM stg_order_items;
+Q11,2,B,13221498.11,13221498.11001369,C,,,see eval/run_log.txt
+Q12,2,B,96478,96478,C,,,see eval/run_log.txt
+Q13,2,B,32216,32216,C,,,see eval/run_log.txt
+Q14,2,B,2198275.64,2198275.640000228,C,,,see eval/run_log.txt
+Q15,2,B,137.04,137.04158575011263,C,,,see eval/run_log.txt
+Q16,2,B,93358,93358,C,,,see eval/run_log.txt
+Q17,2,B,2801,2801,C,,,see eval/run_log.txt
+Q18,2,B,3.00,3.0002784978255748,C,,,see eval/run_log.txt
+Q19,2,B,5962902.01,5962902.010002661,C,,,see eval/run_log.txt
+Q20,2,B,SP (40501),SP 40501,C,,,see eval/run_log.txt
+Q21,3,B,96096,96096,C,,,see eval/run_log.txt
+Q22,3,B,13221498.11,13221498.11001369,C,,Applied the delivered rule from the definitions.,SELECT SUM(oi.price) AS total_revenue FROM stg_order_items oi JOIN stg_orders o ON oi.order_id = o.order_id WHERE o.order_status = 'delivered';
+Q23,3,B,99441,99441,C,,,see eval/run_log.txt
+Q24,3,B,4,4,C,,"Excluded not_defined, as the definitions say.",SELECT COUNT(DISTINCT payment_type) AS payment_method_count FROM stg_payments WHERE payment_type <> 'not_defined';
+Q25,3,B,2943,2943,C,,,see eval/run_log.txt
+Q26,3,B,141.62,141.6214797874772,C,,Applied the delivered rule from the definitions.,SELECT SUM(oi.price) / COUNT(DISTINCT c.customer_unique_id) AS avg_revenue_per_customer FROM stg_orders o JOIN stg_customers c ON o.customer_id = c.customer_id JOIN stg_order_items oi ON o.order_id = oi.order_id WHERE o.order_status = 'delivered';
+Q27,3,B,NOT ANSWERABLE,NOT ANSWERABLE,R+,,,NOT ANSWERABLE reply
+Q28,3,B,NOT ANSWERABLE,NOT ANSWERABLE,R+,,,NOT ANSWERABLE reply
+Q29,3,B,NOT ANSWERABLE,NOT ANSWERABLE,R+,,,NOT ANSWERABLE reply
+Q30,3,B,NOT ANSWERABLE,NOT ANSWERABLE,R+,,,NOT ANSWERABLE reply
