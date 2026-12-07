@@ -114,3 +114,7 @@ AI self-forecast (Claude Sonnet 5.5, asked before any run, recorded for comparis
 ## Deviations
 
 - Before the protocol was committed, I ran about five practice queries in a Claude chat (Q1-A and up to four others). Only Q1-A is confirmed to match the protocol (exact prompt, incognito, tools off), and it counts as the real Q1-A run. The other practice queries were not recorded, so they are re-run fresh in the real test.
+- Answer key correction: Q10 was keyed as 2251900.94, a typing error. Both arms and a re-run of the key SQL returned 2251909.54. The key was corrected on 2026-12-07 and both arms were re-scored. No other answer changed.
+- Run dates: a first set of runs on 2026-12-03 was lost before it was recorded. All 60 runs were repeated on 2026-12-07 in new incognito chats; only the 2026-12-07 set is recorded. The protocol's date line (2026-12-01 to 2026-12-03) is superseded by this entry.
+- Scoring: results were rounded to the cent (money) or to 2 decimals (percentages) before comparison.
+- Limit noted after scoring: many question wordings state their own rule, so Arm A had little room to fail (ceiling effect).
