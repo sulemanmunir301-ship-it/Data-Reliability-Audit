@@ -74,8 +74,8 @@ Notes: Counts every recorded value, including 'not_defined' (3 payments), a miss
 ## Q10 (tier 1)
 Question: What is the total shipping cost across all order lines?
 SQL: `select round(sum(freight_value), 2) as total_freight from stg_order_items`
-Answer: 2251900.94
-Notes: Any order status, including canceled.
+Answer: 2251909.54
+Notes: Any order status, including canceled. Key corrected on 2026-12-07 (it said 2251900.94, a typing error); both arms and a re-run of this SQL returned 2251909.54.
 
 ---
 
