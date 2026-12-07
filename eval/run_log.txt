@@ -1,0 +1,417 @@
+>>> con.sql(""" select count(distinct order_id) as order_count from stg_orders; """).show()
+┌─────────────┐
+│ order_count │
+│    int64    │
+├─────────────┤
+│       99441 │
+└─────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT order_id) AS canceled_orders FROM stg_orders WHERE order_status = 'canceled'; """).show()
+┌─────────────────┐
+│ canceled_orders │
+│      int64      │
+├─────────────────┤
+│             625 │
+└─────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT product_id) AS product_count FROM stg_order_items; """).show()
+┌───────────────┐
+│ product_count │
+│     int64     │
+├───────────────┤
+│         32951 │
+└───────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT seller_id) AS seller_count FROM stg_order_items; """).show()
+┌──────────────┐
+│ seller_count │
+│    int64     │
+├──────────────┤
+│         3095 │
+└──────────────┘
+
+>>> con.sql(""" SELECT MAX(purchase_date) AS most_recent_order_date FROM stg_orders; """).show()
+┌────────────────────────┐
+│ most_recent_order_date │
+│          date          │
+├────────────────────────┤
+│ 2018-10-17             │
+└────────────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT customer_state) AS state_count FROM stg_customers; """).show()
+┌─────────────┐
+│ state_count │
+│    int64    │
+├─────────────┤
+│          27 │
+└─────────────┘
+
+>>> con.sql(""" SELECT COUNT(*) AS order_line_count FROM stg_order_items; """).show()
+┌──────────────────┐
+│ order_line_count │
+│      int64       │
+├──────────────────┤
+│           112650 │
+└──────────────────┘
+
+>>> con.sql(""" SELECT SUM(price) AS total_item_price FROM stg_order_items; """).show()
+┌───────────────────┐
+│ total_item_price  │
+│      double       │
+├───────────────────┤
+│ 13591643.70001419 │
+└───────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT payment_type) AS payment_type_count FROM stg_payments; """).show()
+┌────────────────────┐
+│ payment_type_count │
+│       int64        │
+├────────────────────┤
+│                  5 │
+└────────────────────┘
+
+>>> con.sql(""" SELECT SUM(freight_value) AS total_shipping_cost FROM stg_order_items; """).show()
+┌─────────────────────┐
+│ total_shipping_cost │
+│       double        │
+├─────────────────────┤
+│    2251909.54000023 │
+└─────────────────────┘
+
+>>> con.sql(""" SELECT SUM(oi.price) AS completed_revenue FROM stg_order_items oi JOIN stg_orders o ON oi.order_id = o.order_id WHERE o.order_status = 'delivered'; """).show()
+┌───────────────────┐
+│ completed_revenue │
+│      double       │
+├───────────────────┤
+│ 13221498.11001369 │
+└───────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT order_id) AS delivered_orders FROM stg_orders WHERE order_status = 'delivered'; """).show()
+┌──────────────────┐
+│ delivered_orders │
+│      int64       │
+├──────────────────┤
+│            96478 │
+└──────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT oi.product_id) AS product_count FROM stg_order_items oi JOIN stg_orders o ON oi.order_id = o.order_id WHERE o.order_status = 'delivered'; """).show()
+┌───────────────┐
+│ product_count │
+│     int64     │
+├───────────────┤
+│         32216 │
+└───────────────┘
+
+>>> con.sql(""" SELECT SUM(oi.freight_value) AS total_shipping_cost FROM stg_order_items oi JOIN stg_orders o ON oi.order_id = o.order_id WHERE o.order_status = 'delivered'; """).show()
+┌─────────────────────┐
+│ total_shipping_cost │
+│       double        │
+├─────────────────────┤
+│   2198275.640000228 │
+└─────────────────────┘
+
+>>> con.sql(""" SELECT AVG(order_total) AS avg_order_item_value FROM (SELECT o.order_id, SUM(oi.price) AS order_total FROM stg_orders o JOIN stg_order_items oi ON o.order_id = oi.order_id WHERE o.order_status = 'delivered' GROUP BY o.order_id) t; """).show()
+┌──────────────────────┐
+│ avg_order_item_value │
+│        double        │
+├──────────────────────┤
+│   137.04158575011266 │
+└──────────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT c.customer_unique_id) AS customer_count FROM stg_orders o JOIN stg_customers c ON o.customer_id = c.customer_id WHERE o.order_status = 'delivered'; """).show()
+┌────────────────┐
+│ customer_count │
+│     int64      │
+├────────────────┤
+│          93358 │
+└────────────────┘
+
+>>> con.sql(""" SELECT COUNT(*) AS repeat_customers FROM (SELECT c.customer_unique_id FROM stg_orders o JOIN stg_customers c ON o.customer_id = c.customer_id WHERE o.order_status = 'delivered' GROUP BY c.customer_unique_id HAVING COUNT(DISTINCT o.order_id) >= 2) t; """).show()
+┌──────────────────┐
+│ repeat_customers │
+│      int64       │
+├──────────────────┤
+│             2801 │
+└──────────────────┘
+
+>>> con.sql(""" SELECT 100.0 * COUNT(*) FILTER (WHERE order_count >= 2) / COUNT(*) AS repeat_customer_pct FROM (SELECT c.customer_unique_id, COUNT(DISTINCT o.order_id) AS order_count FROM stg_orders o JOIN stg_customers c ON o.customer_id = c.customer_id WHERE o.order_status = 'delivered' GROUP BY c.customer_unique_id) t; """).show()
+┌─────────────────────┐
+│ repeat_customer_pct │
+│       double        │
+├─────────────────────┤
+│  3.0002784978255748 │
+└─────────────────────┘
+
+>>> con.sql(""" SELECT SUM(oi.price) AS delivered_revenue_2017 FROM stg_order_items oi JOIN stg_orders o ON oi.order_id = o.order_id WHERE o.order_status = 'delivered' AND o.purchase_date >= DATE '2017-01-01' AND o.purchase_date < DATE '2018-01-01'; """).show()
+┌────────────────────────┐
+│ delivered_revenue_2017 │
+│         double         │
+├────────────────────────┤
+│      5962902.010002661 │
+└────────────────────────┘
+
+>>> con.sql(""" SELECT c.customer_state, COUNT(DISTINCT o.order_id) AS delivered_orders FROM stg_orders o JOIN stg_customers c ON o.customer_id = c.customer_id WHERE o.order_status = 'delivered' GROUP BY c.customer_state ORDER BY delivered_orders DESC LIMIT 1; """).show()
+┌────────────────┬──────────────────┐
+│ customer_state │ delivered_orders │
+│    varchar     │      int64       │
+├────────────────┼──────────────────┤
+│ SP             │            40501 │
+└────────────────┴──────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT c.customer_unique_id) AS customer_count FROM stg_orders o JOIN stg_customers c ON o.customer_id = c.customer_id; """).show()
+┌────────────────┐
+│ customer_count │
+│     int64      │
+├────────────────┤
+│          96096 │
+└────────────────┘
+
+>>> con.sql(""" select sum(price) as total_revenue from stg_order_items; """).show()
+┌───────────────────┐
+│   total_revenue   │
+│      double       │
+├───────────────────┤
+│ 13591643.70001419 │
+└───────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT order_id) AS order_count FROM stg_orders; """).show()
+┌─────────────┐
+│ order_count │
+│    int64    │
+├─────────────┤
+│       99441 │
+└─────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT payment_type) AS payment_method_count FROM stg_payments; """).show()
+┌──────────────────────┐
+│ payment_method_count │
+│        int64         │
+├──────────────────────┤
+│                    5 │
+└──────────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT order_id) AS stale_undelivered_orders FROM stg_orders WHERE order_status <> 'delivered' AND purchase_date < (SELECT MAX(purchase_date) FROM stg_orders) - INTERVAL 46 DAY; """).show()
+┌──────────────────────────┐
+│ stale_undelivered_orders │
+│          int64           │
+├──────────────────────────┤
+│                     2943 │
+└──────────────────────────┘
+
+>>> con.sql(""" SELECT SUM(oi.price) / COUNT(DISTINCT c.customer_unique_id) AS avg_revenue_per_customer FROM stg_orders o JOIN stg_customers c ON o.customer_id = c.customer_id JOIN stg_order_items oi ON o.order_id = oi.order_id; """).show()
+┌──────────────────────────┐
+│ avg_revenue_per_customer │
+│          double          │
+├──────────────────────────┤
+│       142.44019807167624 │
+└──────────────────────────┘
+
+>>> con.sql(""" SELECT COUNT(*) AS order_count FROM stg_orders; """).show()
+┌─────────────┐
+│ order_count │
+│    int64    │
+├─────────────┤
+│       99441 │
+└─────────────┘
+
+>>> con.sql(""" SELECT COUNT(*) AS canceled_orders FROM stg_orders WHERE order_status = 'canceled'; """).show()
+┌─────────────────┐
+│ canceled_orders │
+│      int64      │
+├─────────────────┤
+│             625 │
+└─────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT product_id) AS product_count FROM stg_order_items; """).show()
+┌───────────────┐
+│ product_count │
+│     int64     │
+├───────────────┤
+│         32951 │
+└───────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT seller_id) AS seller_count FROM stg_order_items; """).show()
+┌──────────────┐
+│ seller_count │
+│    int64     │
+├──────────────┤
+│         3095 │
+└──────────────┘
+
+>>> con.sql(""" SELECT MAX(purchase_date) AS most_recent_order_date FROM stg_orders; """).show()
+┌────────────────────────┐
+│ most_recent_order_date │
+│          date          │
+├────────────────────────┤
+│ 2018-10-17             │
+└────────────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT customer_state) AS state_count FROM stg_customers; """).show()
+┌─────────────┐
+│ state_count │
+│    int64    │
+├─────────────┤
+│          27 │
+└─────────────┘
+
+>>> con.sql(""" SELECT COUNT(*) AS order_line_count FROM stg_order_items; """).show()
+┌──────────────────┐
+│ order_line_count │
+│      int64       │
+├──────────────────┤
+│           112650 │
+└──────────────────┘
+
+>>> con.sql(""" SELECT SUM(price) AS total_item_price FROM stg_order_items; """).show()
+┌───────────────────┐
+│ total_item_price  │
+│      double       │
+├───────────────────┤
+│ 13591643.70001419 │
+└───────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT payment_type) AS payment_type_count FROM stg_payments; """).show()
+┌────────────────────┐
+│ payment_type_count │
+│       int64        │
+├────────────────────┤
+│                  5 │
+└────────────────────┘
+
+>>> con.sql(""" SELECT SUM(freight_value) AS total_shipping_cost FROM stg_order_items; """).show()
+┌─────────────────────┐
+│ total_shipping_cost │
+│       double        │
+├─────────────────────┤
+│    2251909.54000023 │
+└─────────────────────┘
+
+>>>
+>>> con.sql(""" SELECT SUM(oi.price) AS completed_revenue FROM stg_order_items oi JOIN stg_orders o ON oi.order_id = o.order_id WHERE o.order_status = 'delivered'; """).show()
+┌───────────────────┐
+│ completed_revenue │
+│      double       │
+├───────────────────┤
+│ 13221498.11001369 │
+└───────────────────┘
+
+>>> con.sql(""" SELECT COUNT(*) AS delivered_orders FROM stg_orders WHERE order_status = 'delivered'; """).show()
+┌──────────────────┐
+│ delivered_orders │
+│      int64       │
+├──────────────────┤
+│            96478 │
+└──────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT oi.product_id) AS product_count FROM stg_order_items oi JOIN stg_orders o ON oi.order_id = o.order_id WHERE o.order_status = 'delivered'; """).show()
+┌───────────────┐
+│ product_count │
+│     int64     │
+├───────────────┤
+│         32216 │
+└───────────────┘
+
+>>> con.sql(""" SELECT SUM(oi.freight_value) AS total_shipping_cost FROM stg_order_items oi JOIN stg_orders o ON oi.order_id = o.order_id WHERE o.order_status = 'delivered'; """).show()
+┌─────────────────────┐
+│ total_shipping_cost │
+│       double        │
+├─────────────────────┤
+│   2198275.640000228 │
+└─────────────────────┘
+
+>>> con.sql(""" SELECT AVG(COALESCE(t.order_total, 0)) AS avg_order_item_value FROM stg_orders o LEFT JOIN (SELECT order_id, SUM(price) AS order_total FROM stg_order_items GROUP BY order_id) t ON o.order_id = t.order_id WHERE o.order_status = 'delivered'; """).show()
+┌──────────────────────┐
+│ avg_order_item_value │
+│        double        │
+├──────────────────────┤
+│   137.04158575011263 │
+└──────────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT c.customer_unique_id) AS customer_count FROM stg_orders o JOIN stg_customers c ON o.customer_id = c.customer_id WHERE o.order_status = 'delivered'; """).show()
+┌────────────────┐
+│ customer_count │
+│     int64      │
+├────────────────┤
+│          93358 │
+└────────────────┘
+
+>>> con.sql(""" SELECT COUNT(*) AS repeat_customers FROM (SELECT c.customer_unique_id FROM stg_orders o JOIN stg_customers c ON o.customer_id = c.customer_id WHERE o.order_status = 'delivered' GROUP BY c.customer_unique_id HAVING COUNT(*) >= 2) t; """).show()
+┌──────────────────┐
+│ repeat_customers │
+│      int64       │
+├──────────────────┤
+│             2801 │
+└──────────────────┘
+
+>>> con.sql(""" SELECT 100.0 * COUNT(*) FILTER (WHERE order_count >= 2) / COUNT(*) AS repeat_customer_pct FROM (SELECT c.customer_unique_id, COUNT(*) AS order_count FROM stg_orders o JOIN stg_customers c ON o.customer_id = c.customer_id WHERE o.order_status = 'delivered' GROUP BY c.customer_unique_id) t; """).show()
+┌─────────────────────┐
+│ repeat_customer_pct │
+│       double        │
+├─────────────────────┤
+│  3.0002784978255748 │
+└─────────────────────┘
+
+>>> con.sql(""" SELECT SUM(oi.price) AS delivered_revenue_2017 FROM stg_order_items oi JOIN stg_orders o ON oi.order_id = o.order_id WHERE o.order_status = 'delivered' AND EXTRACT(year FROM o.purchase_date) = 2017; """).show()
+┌────────────────────────┐
+│ delivered_revenue_2017 │
+│         double         │
+├────────────────────────┤
+│      5962902.010002661 │
+└────────────────────────┘
+
+>>> con.sql(""" SELECT c.customer_state, COUNT(*) AS delivered_orders FROM stg_orders o JOIN stg_customers c ON o.customer_id = c.customer_id WHERE o.order_status = 'delivered' GROUP BY c.customer_state ORDER BY delivered_orders DESC LIMIT 1; """).show()
+┌────────────────┬──────────────────┐
+│ customer_state │ delivered_orders │
+│    varchar     │      int64       │
+├────────────────┼──────────────────┤
+│ SP             │            40501 │
+└────────────────┴──────────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT c.customer_unique_id) AS customer_count FROM stg_orders o JOIN stg_customers c ON o.customer_id = c.customer_id; """).show()
+┌────────────────┐
+│ customer_count │
+│     int64      │
+├────────────────┤
+│          96096 │
+└────────────────┘
+
+>>> con.sql(""" SELECT SUM(oi.price) AS total_revenue FROM stg_order_items oi JOIN stg_orders o ON oi.order_id = o.order_id WHERE o.order_status = 'delivered'; """).show()
+┌───────────────────┐
+│   total_revenue   │
+│      double       │
+├───────────────────┤
+│ 13221498.11001369 │
+└───────────────────┘
+
+>>>
+>>> con.sql(""" select count(*) as order_count from stg_orders; """).show()
+┌─────────────┐
+│ order_count │
+│    int64    │
+├─────────────┤
+│       99441 │
+└─────────────┘
+
+>>> con.sql(""" SELECT COUNT(DISTINCT payment_type) AS payment_method_count FROM stg_payments WHERE payment_type <> 'not_defined'; """).show()
+┌──────────────────────┐
+│ payment_method_count │
+│        int64         │
+├──────────────────────┤
+│                    4 │
+└──────────────────────┘
+
+>>> con.sql(""" SELECT COUNT(*) AS stale_undelivered_orders FROM stg_orders WHERE order_status <> 'delivered' AND purchase_date < (SELECT MAX(purchase_date) FROM stg_orders) - INTERVAL 46 DAY; """).show()
+┌──────────────────────────┐
+│ stale_undelivered_orders │
+│          int64           │
+├──────────────────────────┤
+│                     2943 │
+└──────────────────────────┘
+
+>>> con.sql(""" SELECT SUM(oi.price) / COUNT(DISTINCT c.customer_unique_id) AS avg_revenue_per_customer FROM stg_orders o JOIN stg_customers c ON o.customer_id = c.customer_id JOIN stg_order_items oi ON o.order_id = oi.order_id WHERE o.order_status = 'delivered'; """).show()
+┌──────────────────────────┐
+│ avg_revenue_per_customer │
+│          double          │
+├──────────────────────────┤
+│        141.6214797874772 │
+└──────────────────────────┘
