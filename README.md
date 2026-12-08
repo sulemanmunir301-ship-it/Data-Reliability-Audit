@@ -81,6 +81,16 @@ Real-data observations:
 - 96,096 unique customers across 99,441 customer_ids.
 - Not examined: reviews, products, sellers, geolocation tables. Demand for a paid audit is NOT validated.
 
+## Governed metrics and an AI test (added December 2026)
+
+The repo now also defines five business metrics once, in `models/semantic/semantic_models.yml`, with a one-page contract in `docs/metric_contract.md`. Each metric was checked against hand-written SQL: completed revenue 13,221,498.11, completed orders 96,478, orders placed 99,441, freight total 2,198,275.64, repeat purchase rate 3.00%.
+
+Traps found and measured in the Olist data:
+- Joining payments to order items inflated delivered revenue by 4.48%, because 2,961 orders have several payment rows.
+- `customer_id` is created per order: 99,441 values for 96,096 people. A repeat rate on it reads 0%, against 3.00% per person.
+- The item table holds 98,666 of 99,441 orders, so counting orders from it is 775 short.
+
+AI test (30 questions, answer key in `eval/golden_set.md`): Claude Sonnet 5.5 wrote SQL for each question with and without the written business definitions. Schema only: 27 of 30 correct. With definitions: 30 of 30. The three differences were questions that used an undefined business word. This is a small test with clear limits, listed first in `eval/eval_summary.md`. Protocol: `eval/protocol.md`. Raw runs: `eval/run_log.txt`. 
 ## Limitations (read these)
 - Failures are **synthetic**; this shows what the checks can catch, not how often failures occur in practice.
 - The synthetic data is generated to look like Olist. For the real data, column names and types were verified for four tables only (orders, customers, order_items, order_payments).
